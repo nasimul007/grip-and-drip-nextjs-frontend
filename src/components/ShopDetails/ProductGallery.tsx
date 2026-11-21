@@ -75,7 +75,7 @@ export default function ProductGallery({ images, alt, selected, onSelect, onZoom
   return (
     <div className="w-full lg:w-auto lg:shrink-0 flex flex-col sm:flex-row gap-3 lg:self-start">
       {total > 1 && (
-        <div className="order-last sm:order-first sm:w-16 sm:h-[400px] flex flex-col shrink-0">
+        <div className="order-last sm:order-first sm:w-16 sm:h-[500px] flex flex-col shrink-0">
           {needsArrows && (
             <button
               type="button"
@@ -136,7 +136,7 @@ export default function ProductGallery({ images, alt, selected, onSelect, onZoom
       )}
 
       <div
-        className="relative shrink-0 w-full max-w-[400px] sm:w-[400px] aspect-square sm:h-[400px] rounded-lg border border-brand-border bg-brand-surface touch-pan-y select-none"
+        className="relative shrink-0 w-full max-w-[400px] sm:w-[400px] aspect-[4/5] sm:h-[500px] rounded-lg border border-brand-border bg-brand-surface touch-pan-y select-none"
         onPointerDown={(e) => {
           if (e.pointerType === "mouse") return;
           swipe.current = { x: e.clientX, y: e.clientY };
@@ -169,14 +169,14 @@ export default function ProductGallery({ images, alt, selected, onSelect, onZoom
         {onVideo && videoUrl ? (
           <VideoPlayer key={videoUrl} url={videoUrl} title={alt} />
         ) : images[selected] ? (
-          <div className="absolute inset-4 sm:inset-6">
+          <div className="absolute inset-2 sm:inset-3">
             <FallbackImage
               src={images[selected]}
               alt={alt}
               fill
               priority
               sizes="(max-width: 640px) 90vw, 400px"
-              className="object-contain"
+              className="object-contain mix-blend-multiply dark:mix-blend-normal"
             />
           </div>
         ) : (

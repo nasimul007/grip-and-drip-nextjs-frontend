@@ -6,6 +6,13 @@
 
 // Marketing / shade names that are not valid CSS colours (or look wrong as one).
 const NAMED: Record<string, string> = {
+  "glacier blue": "#8aa9e0",
+  "lime stone": "#e3d5c8",
+  limestone: "#e3d5c8",
+  "pebble pink": "#f1cdd0",
+  "bedrock blue": "#6f8fb5",
+  "granite gray": "#7c7f85",
+  "granite grey": "#7c7f85",
   grey: "#808080",
   gray: "#808080",
   "space grey": "#53565a",
@@ -64,7 +71,7 @@ const NAMED: Record<string, string> = {
   "dark brown": "#4a2c1a",
   "light brown": "#a97c50",
   tan: "#c9a27a",
-  burgundy: "#800020",
+  burgundy: "#6e2342",
   maroon: "#6d1a24",
   wine: "#722f37",
   "wine red": "#7b1f2b",
