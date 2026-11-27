@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 import CustomSelect from "./CustomSelect";
@@ -50,7 +49,8 @@ function mapToTree(items: ApiCategory[]): CategoryOption[] {
   }));
 }
 
-const LOGO = "/images/logo/g_w_dark_side_by_side01-removebg-preview.png";
+const LOGO_DAY = "/images/logo/gw-horizontal.svg";
+const LOGO_NIGHT = "/images/logo/gw-horizontal-reversed.svg";
 
 const Header = () => {
   const { t } = useT();
@@ -237,14 +237,10 @@ const Header = () => {
           </button>
 
           <Link className="flex-shrink-0" href="/" aria-label={`${SITE_NAME} ${t("home")}`}>
-            <Image
-              src={LOGO}
-              alt={SITE_NAME}
-              width={250}
-              height={48}
-              priority
-              className="site-logo h-8 w-auto lg:h-11"
-            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={LOGO_DAY} alt={SITE_NAME} width={159} height={32} className="h-8 w-auto lg:h-11 dark:hidden" fetchPriority="high" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={LOGO_NIGHT} alt="" aria-hidden="true" width={159} height={32} className="hidden h-8 w-auto lg:h-11 dark:block" />
           </Link>
 
           {/* Desktop search */}

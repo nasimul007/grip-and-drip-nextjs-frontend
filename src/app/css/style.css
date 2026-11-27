@@ -70,11 +70,6 @@
 }
 
 @layer components {
-  /* The logo artwork has white lettering; flip it to dark on the light theme, keeping hues. */
-  :root:not(.dark) .site-logo {
-    filter: invert(1) hue-rotate(180deg);
-  }
-
   .dropdown {
     @apply flex-col gap-0 min-w-max xl:w-[193px] mt-2 lg:mt-0 bg-brand-card shadow-2 ease-in duration-200 py-2.5 rounded-md border border-brand-border left-0 hidden
     xl:translate-y-10 xl:opacity-0 xl:invisible xl:absolute xl:flex

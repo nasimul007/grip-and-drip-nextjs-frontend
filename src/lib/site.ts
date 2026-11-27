@@ -11,7 +11,7 @@ export const API_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
 ).replace(/\/+$/, "");
 
-export const DEFAULT_OG_IMAGE = "/images/logo/g_w_dark_side_by_side01-removebg-preview.png";
+export const DEFAULT_OG_IMAGE = "/images/logo/og-default.png";
 
 export function absoluteUrl(path = "/"): string {
   if (/^https?:\/\//.test(path)) return path;
