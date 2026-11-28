@@ -11,6 +11,8 @@ const nextConfig = {
   // this, opening http://127.0.0.1:3000 leaves the page non-interactive.
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   images: {
+    // Next 16 only serves the qualities listed here; 90 is used by product thumbnails.
+    qualities: [75, 90],
     remotePatterns: [
       {
         protocol: apiUrl.protocol.replace(":", ""),

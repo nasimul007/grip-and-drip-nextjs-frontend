@@ -50,7 +50,7 @@ const SingleListItem = ({ item }: { item: Product }) => {
     <article className="group flex rounded-lg bg-brand-card border border-brand-border overflow-hidden">
       <Link href={href} className="relative block w-[140px] sm:w-[220px] aspect-square shrink-0 bg-brand-surface" tabIndex={-1} aria-hidden="true">
         {image ? (
-          <Image src={image} alt={item.title} fill className="object-cover transition-transform duration-300 group-hover:scale-105" sizes="220px" />
+          <Image src={image} alt={item.title} fill className="object-cover transition-transform duration-300 group-hover:scale-105" sizes="320px" quality={90} />
         ) : (
           <span className="w-full h-full flex items-center justify-center text-brand-muted text-sm">{t("No image")}</span>
         )}

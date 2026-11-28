@@ -68,7 +68,8 @@ const ProductItem = ({ item, priority = false, tall = false }: { item: Product; 
               fill
               priority={priority}
               className={`object-cover mix-blend-multiply dark:mix-blend-normal transition-transform duration-300 group-hover:scale-105 ${outOfStock ? "opacity-50" : ""}`}
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              quality={90}
+              sizes="(max-width: 640px) 75vw, (max-width: 1024px) 40vw, 30vw"
             />
           ) : (
             <span className="w-full h-full flex items-center justify-center text-brand-muted text-sm">
