@@ -108,6 +108,8 @@ export const BN: Record<string, string> = {
   "Contact": "যোগাযোগ",
   "Contact information": "যোগাযোগের তথ্য",
   "Contact us": "যোগাযোগ করুন",
+  "Last updated": "সর্বশেষ আপডেট",
+  "Questions?": "কোনো প্রশ্ন আছে?",
   "Continue shopping": "কেনাকাটা চালিয়ে যান",
   "Copied": "কপি হয়েছে",
   "Copy": "কপি",

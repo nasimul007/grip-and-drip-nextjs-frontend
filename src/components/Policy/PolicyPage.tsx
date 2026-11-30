@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Breadcrumb from "@/components/Common/Breadcrumb";
 import { POLICIES, getPolicy } from "@/lib/policies";
+import { getT } from "@/lib/i18n";
 
 export function policyMetadata(slug: string): Metadata {
   const policy = getPolicy(slug);
@@ -14,19 +15,21 @@ export function policyMetadata(slug: string): Metadata {
   };
 }
 
-export default function PolicyPage({ slug }: { slug: string }) {
+export default async function PolicyPage({ slug }: { slug: string }) {
   const policy = getPolicy(slug);
   if (!policy) notFound();
+  const { lang, t } = await getT();
+  const content = lang === "bn" && policy.bn ? policy.bn : policy;
 
   return (
     <main>
-      <Breadcrumb title={policy.title} items={[{ name: policy.title }]} />
+      <Breadcrumb title={content.title} items={[{ name: content.title }]} />
       <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0 py-8 lg:py-12 flex flex-col lg:flex-row gap-10">
         <article className="max-w-[760px] flex-1">
           <p className="text-custom-sm text-brand-muted mb-6">
-            Last updated: <time dateTime={policy.updated}>{policy.updated}</time>
+            {t("Last updated")}: <time dateTime={policy.updated}>{policy.updated}</time>
           </p>
-          {policy.sections.map((section) => (
+          {content.sections.map((section) => (
             <section key={section.heading} className="mb-8">
               <h2 className="text-lg font-semibold text-white mb-3">{section.heading}</h2>
               {section.body.map((para, i) => (
@@ -37,7 +40,7 @@ export default function PolicyPage({ slug }: { slug: string }) {
             </section>
           ))}
           <p>
-            Questions? <Link href="/contact" className="text-brand-accent hover:underline">Contact us</Link>.
+            {t("Questions?")} <Link href="/contact" className="text-brand-accent hover:underline">{t("Contact us")}</Link>.
           </p>
         </article>
         <nav aria-label="Policies" className="lg:w-[260px]">
@@ -51,7 +54,7 @@ export default function PolicyPage({ slug }: { slug: string }) {
                     p.slug === slug ? "text-brand-accent" : "text-white"
                   }`}
                 >
-                  {p.title}
+                  {lang === "bn" && p.bn ? p.bn.title : p.title}
                 </Link>
               </li>
             ))}
