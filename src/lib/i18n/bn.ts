@@ -110,6 +110,7 @@ export const BN: Record<string, string> = {
   "Contact us": "যোগাযোগ করুন",
   "Last updated": "সর্বশেষ আপডেট",
   "Loading": "লোড হচ্ছে",
+  "Follow us": "আমাদের ফলো করুন",
   "Enter the bKash number you sent the money from.": "যে বিকাশ নম্বর থেকে টাকা পাঠিয়েছেন সেটি লিখুন।",
   "Enter the bKash transaction ID.": "বিকাশ ট্রানজেকশন আইডি লিখুন।",
   "Questions?": "কোনো প্রশ্ন আছে?",

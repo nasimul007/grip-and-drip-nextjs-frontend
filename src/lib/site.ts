@@ -48,7 +48,16 @@ export const CONTACT = {
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE || "",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
   /** International format without "+" or spaces, e.g. 8801XXXXXXXXX. */
-  whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP || "").replace(/[^\d]/g, ""),
+  whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP || "8801735363305").replace(/[^\d]/g, ""),
+  /** WhatsApp numbers listed in the footer (the first one is used for the WhatsApp links). */
+  whatsappNumbers: ["01735363305", "01581-503693"],
+};
+
+/** Social profile links shown as icons in the footer. An empty value hides that icon. */
+export const SOCIAL = {
+  facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/gadgetnwidget",
+  instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/gadget.and.widget",
+  youtube: process.env.NEXT_PUBLIC_YOUTUBE_URL || "https://www.youtube.com/@GadgetandWidget",
 };
 
 export const DELIVERY_TIME = {

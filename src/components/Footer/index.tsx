@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCategoryTree } from "@/lib/server-api";
-import { CONTACT, PAYMENT_METHODS, SITE_NAME, telHref, whatsappHref } from "@/lib/site";
+import { CONTACT, PAYMENT_METHODS, SITE_NAME, SOCIAL, telHref, whatsappHref } from "@/lib/site";
+import { FacebookIcon, InstagramIcon, WhatsAppIcon, YouTubeIcon } from "@/components/Common/icons";
 import { POLICIES } from "@/lib/policies";
 import { getT } from "@/lib/i18n";
 
@@ -10,6 +11,13 @@ const Footer = async () => {
   const { t } = await getT();
   const year = new Date().getFullYear();
   const categories = (await getCategoryTree()).slice(0, 6);
+  const wa = whatsappHref();
+  const socials = [
+    { href: SOCIAL.facebook, label: "Facebook", Icon: FacebookIcon },
+    { href: SOCIAL.instagram, label: "Instagram", Icon: InstagramIcon },
+    { href: SOCIAL.youtube, label: "YouTube", Icon: YouTubeIcon },
+    { href: wa || "", label: "WhatsApp", Icon: WhatsAppIcon },
+  ].filter((s) => s.href);
 
   return (
     <footer className="overflow-hidden border-t border-brand-border">
@@ -27,10 +35,23 @@ const Footer = async () => {
                   {CONTACT.phone}
                 </a>
               )}
-              {whatsappHref() && (
-                <a href={whatsappHref()!} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                  {t("WhatsApp us")}
-                </a>
+              {CONTACT.whatsappNumbers.length > 0 && (
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <WhatsAppIcon size={18} className="text-[#25D366]" />
+                  {CONTACT.whatsappNumbers.map((n, i) => (
+                    <a
+                      key={n}
+                      href={`https://wa.me/88${n.replace(/[^\d]/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${t("WhatsApp us")}: ${n}`}
+                      className={linkClass}
+                    >
+                      {n}
+                      {i < CONTACT.whatsappNumbers.length - 1 ? "," : ""}
+                    </a>
+                  ))}
+                </span>
               )}
               {CONTACT.email && (
                 <a href={`mailto:${CONTACT.email}`} className={linkClass}>
@@ -38,6 +59,24 @@ const Footer = async () => {
                 </a>
               )}
             </address>
+            {socials.length > 0 && (
+              <ul aria-label={t("Follow us")} className="mt-6 flex items-center gap-3">
+                {socials.map(({ href, label, Icon }) => (
+                  <li key={label}>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={label}
+                      title={label}
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-border text-white ease-out duration-200 hover:border-brand-accent hover:bg-brand-accent hover:text-brand-dark"
+                    >
+                      <Icon size={20} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {categories.length > 0 && (
