@@ -7,7 +7,7 @@ import { CONTACT, whatsappHref } from "@/lib/site";
 import { PAYMENT_LABEL, deliveryEstimate, loadLastOrder, type LastOrder } from "@/lib/orders";
 import { useT } from "@/lib/i18n/client";
 
-const BKASH_NUMBER = process.env.NEXT_PUBLIC_BKASH_NUMBER || "";
+import { BKASH_NUMBER } from "@/lib/site";
 
 const OrderSuccess = () => {
   const { t } = useT();

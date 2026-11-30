@@ -10,6 +10,7 @@ import { useAppSelector } from "@/redux/store";
 import { lineKeyOf, selectCartCount, selectTotalPrice } from "@/redux/features/cart-slice";
 import { useCart } from "@/lib/useCart";
 import { useT } from "@/lib/i18n/client";
+import { useHydrated } from "@/lib/useHydrated";
 
 const Cart = () => {
   const { t } = useT();
@@ -17,6 +18,7 @@ const Cart = () => {
   const count = useAppSelector(selectCartCount);
   const subtotal = useAppSelector(selectTotalPrice);
   const { clearCart } = useCart();
+  const hydrated = useHydrated();
 
   return (
     <>
@@ -26,9 +28,9 @@ const Cart = () => {
           <div className="mb-4 flex items-center justify-between gap-4">
             <h1 className="text-xl font-semibold text-white">
               {t("Shopping cart")}
-              {count > 0 && <span className="ml-2 text-base font-normal text-brand-muted">({count} {count === 1 ? t("item") : t("items")})</span>}
+              {hydrated && count > 0 && <span className="ml-2 text-base font-normal text-brand-muted">({count} {count === 1 ? t("item") : t("items")})</span>}
             </h1>
-            {cartItems.length > 0 && (
+            {hydrated && cartItems.length > 0 && (
               <button
                 type="button"
                 onClick={() => {
@@ -41,7 +43,9 @@ const Cart = () => {
             )}
           </div>
 
-          {cartItems.length > 0 ? (
+          {!hydrated ? (
+            <div aria-busy="true" aria-label={t("Loading")} className="h-64 animate-pulse rounded-lg border border-brand-border bg-brand-card" />
+          ) : cartItems.length > 0 ? (
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
               <div className="min-w-0 flex-1">
                 <div className="rounded-lg border border-brand-border bg-brand-card">

@@ -69,4 +69,7 @@ export function whatsappHref(message?: string): string | null {
   return `https://wa.me/${CONTACT.whatsapp}${text}`;
 }
 
+/** bKash number customers send the advance / payment to. */
+export const BKASH_NUMBER = process.env.NEXT_PUBLIC_BKASH_NUMBER || "01735363305";
+
 export const PAYMENT_METHODS = ["Cash on Delivery", "bKash", "Bank Transfer"];

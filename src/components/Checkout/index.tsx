@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "@/lib/useHydrated";
 import { track } from "@/lib/track";
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -29,11 +30,14 @@ const FIELD_IDS: Record<string, string> = {
   division: "division",
   city: "city",
   area: "area",
+  bkashNumber: "bkashNumber",
+  transactionId: "transactionId",
   terms: "terms",
 };
 
 const Checkout = () => {
   const { t } = useT();
+  const hydrated = useHydrated();
   const router = useRouter();
   const cartItems = useAppSelector((state) => state.cartReducer.items);
   const subtotal = useAppSelector(selectTotalPrice);
@@ -182,6 +186,12 @@ const Checkout = () => {
     if (!formData.city_id) newErrors.city = t("Select a city.");
     if (!formData.area_id) newErrors.area = t("Select an area.");
     if (!formData.address.trim()) newErrors.address = t("Enter your full address.");
+    if (payment === "cash") {
+      if (!bkashNumber.trim()) newErrors.bkashNumber = t("Enter the bKash number you sent the money from.");
+      else if (!/^(\+?88)?01[3-9]\d{8}$/.test(bkashNumber.replace(/[\s-]/g, "")))
+        newErrors.bkashNumber = t("Enter a valid Bangladeshi mobile number (01XXXXXXXXX).");
+      if (!transactionId.trim()) newErrors.transactionId = t("Enter the bKash transaction ID.");
+    }
     if (!agree) newErrors.terms = t("Please accept the terms and conditions.");
 
     setErrors(newErrors);
@@ -203,7 +213,7 @@ const Checkout = () => {
         notes: formData.notes,
         payment_method: payment,
         payment_details:
-          payment === "cash" && (bkashNumber.trim() || transactionId.trim())
+          payment === "cash"
             ? { advance_bkash_number: bkashNumber.trim(), advance_transaction_id: transactionId.trim() }
             : {},
         shipping_address: {
@@ -267,6 +277,21 @@ const Checkout = () => {
     }
   };
 
+  // The cart lives in the browser (localStorage / signed-in API), so the server always sees it
+  // empty. Render a neutral placeholder until hydration is done to keep server and client HTML equal.
+  if (!hydrated) {
+    return (
+      <>
+        <Breadcrumb title={t("Checkout")} items={[{ name: t("Cart"), href: "/cart" }, { name: t("Checkout") }]} />
+        <section className="bg-brand-dark pt-4 pb-24 lg:pb-10">
+          <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0">
+            <div aria-busy="true" aria-label={t("Loading")} className="h-64 animate-pulse rounded-lg border border-brand-border bg-brand-card" />
+          </div>
+        </section>
+      </>
+    );
+  }
+
   if (cartItems.length === 0 && !loading) {
     return (
       <>
@@ -313,6 +338,7 @@ const Checkout = () => {
                   onPayment={setPayment}
                   onBkashNumberChange={setBkashNumber}
                   onTransactionIdChange={setTransactionId}
+                  errors={{ bkashNumber: errors.bkashNumber, transactionId: errors.transactionId }}
                 />
               </div>
 
