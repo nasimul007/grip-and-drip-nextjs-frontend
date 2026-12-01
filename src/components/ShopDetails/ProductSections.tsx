@@ -19,7 +19,21 @@ type Props = {
 const COLLAPSED_PX = 320;
 const SECTION = "scroll-mt-[calc(var(--header-h,60px)+56px)]";
 
-function DescriptionBlock({ html }: { html: string }) {
+const escAttr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+/** Gives description images without a real alt the product name, numbered. */
+function withAlt(html: string, title: string): string {
+  let n = 0;
+  return html.replace(/<img\b[^>]*>/gi, (tag) => {
+    n += 1;
+    const alt = `${escAttr(title)} – detail ${n}`;
+    if (/\balt\s*=\s*(["'])\s*\1/i.test(tag)) return tag.replace(/\balt\s*=\s*(["'])\s*\1/i, `alt="${alt}"`);
+    if (/\balt\s*=/i.test(tag)) return tag;
+    return tag.replace(/^<img\b/i, `<img alt="${alt}"`);
+  });
+}
+
+function DescriptionBlock({ html, title }: { html: string; title: string }) {
   const { t } = useT();
   const ref = useRef<HTMLDivElement>(null);
   const [tall, setTall] = useState(false);
@@ -31,7 +45,7 @@ function DescriptionBlock({ html }: { html: string }) {
   };
   useLayoutEffect(measure, [html]);
   // Lazy-loaded description images change the height once they arrive.
-  const lazyHtml = html.replace(/<img\b(?![^>]*\bloading=)/gi, '<img loading="lazy" decoding="async"');
+  const lazyHtml = withAlt(html, title).replace(/<img\b(?![^>]*\bloading=)/gi, '<img loading="lazy" decoding="async"');
 
   const collapsed = tall && !open;
   return (
@@ -108,7 +122,7 @@ export default function ProductSections({ title, description, attributes, brand,
           <h2 id="description-heading" className="text-base font-semibold text-white mb-3">
             {t("Description")}
           </h2>
-          {description ? <DescriptionBlock html={description} /> : <p className="text-sm text-brand-muted">{t("No description available.")}</p>}
+          {description ? <DescriptionBlock html={description} title={title} /> : <p className="text-sm text-brand-muted">{t("No description available.")}</p>}
         </section>
 
         {slug && (

@@ -5,6 +5,8 @@ import { getCategoryTree } from "@/lib/server-api";
 export const metadata: Metadata = {
   title: "Page not found",
   robots: { index: false, follow: true },
+  // Don't inherit the layout's homepage canonical.
+  alternates: { canonical: null },
 };
 
 export default async function NotFound() {

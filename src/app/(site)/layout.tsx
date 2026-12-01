@@ -23,8 +23,13 @@ import {
   SITE_TAGLINE,
   SITE_URL,
   API_URL,
+  CONTACT,
+  SOCIAL,
   absoluteUrl,
 } from "@/lib/site";
+
+/** "01581-503693" -> "+8801581503693" */
+const intlPhone = (local: string) => `+88${local.replace(/[^\d]/g, "")}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -98,6 +103,15 @@ const siteSchema = {
       name: SITE_NAME,
       url: SITE_URL,
       logo: absoluteUrl(DEFAULT_OG_IMAGE),
+      description: SITE_DESCRIPTION,
+      address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
+      sameAs: Object.values(SOCIAL).filter(Boolean),
+      contactPoint: CONTACT.whatsappNumbers.map((n) => ({
+        "@type": "ContactPoint",
+        contactType: "customer service",
+        telephone: intlPhone(n),
+        areaServed: "BD",
+      })),
     },
     {
       "@type": "WebSite",

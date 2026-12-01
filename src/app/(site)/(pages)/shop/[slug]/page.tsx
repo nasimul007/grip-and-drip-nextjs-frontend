@@ -8,7 +8,7 @@ import ProductGrid from "@/components/Common/ProductGrid";
 import JsonLd from "@/components/Common/JsonLd";
 import { getProduct, getRelatedProducts, serverGet } from "@/lib/server-api";
 import { mapProductDetailForDisplay, mapProductForDisplay } from "@/lib/mappers";
-import { SITE_NAME, absoluteUrl, mediaUrl, stripHtml, truncate } from "@/lib/site";
+import { DELIVERY_TIME, SITE_NAME, absoluteUrl, mediaUrl, stripHtml, truncate } from "@/lib/site";
 import type { PaginatedResponse, ProductDetail, ProductListItem, ShippingRate } from "@/lib/types";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -37,13 +37,48 @@ function productImages(product: ProductDetail): string[] {
   return Array.from(new Set(fromVariants));
 }
 
+/** Removes markdown emphasis, headings and rules that leak into plain-text fields. */
+function stripMarkdown(text: string): string {
+  return text
+    .replace(/^\s*(#{1,6}\s+|[-*_]{3,}\s*$)/gm, " ")
+    .replace(/\s[-–—_*]{3,}\s/g, " ")
+    .replace(/(\*\*|__|\*|`)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Imported CMS values are sometimes a stray heading or one spec line; those don't describe the product. */
+function usableMetaDescription(raw: string): string {
+  const text = stripMarkdown(stripHtml(raw || "")).replace(/^descriptions?\b[\s:–-]*/i, "");
+  return text.length >= 70 ? text : "";
+}
+
+/**
+ * Meta description: the CMS value when it is usable, otherwise a sentence built from
+ * structured fields. The raw description is not used: on many products it starts
+ * with a heading or is just a warranty line.
+ */
 function describe(product: ProductDetail): string {
-  if (product.meta_description) return product.meta_description;
-  const text = stripHtml(product.description);
-  if (text) return truncate(text);
-  return truncate(
-    `Buy ${product.name}${product.brand ? ` by ${product.brand}` : ""} online in Bangladesh at the best price. Cash on delivery available.`
-  );
+  const custom = usableMetaDescription(product.meta_description);
+  if (custom) return truncate(custom, 155);
+
+  const name =
+    product.brand && !product.name.toLowerCase().startsWith(product.brand.toLowerCase())
+      ? `${product.brand} ${product.name}`
+      : product.name;
+  const prices = (product.variants || [])
+    .filter((v) => v.is_active)
+    .map((v) => Number(v.price_override ?? product.effective_price));
+  const low = prices.length ? Math.min(...prices) : Number(product.effective_price);
+  const varies = prices.length > 1 && Math.max(...prices) !== low;
+  const price = low > 0 ? `${varies ? "from " : ""}৳${low.toLocaleString("en-US")}` : "";
+
+  const parts = [
+    price ? `${name} price in Bangladesh: ${price}.` : `Buy ${name} online in Bangladesh.`,
+    product.warranty_months ? `${product.warranty_months}-month warranty.` : "",
+    `Cash on delivery and bKash, delivery in ${DELIVERY_TIME.insideDhaka} inside Dhaka.`,
+  ];
+  return truncate(parts.filter(Boolean).join(" "), 155);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -180,7 +215,9 @@ export default async function ProductPage({ params }: Props) {
               "@type": "Product",
               sku: v.sku,
               name: `${product.name} – ${v.name}`,
-              ...(vImage ? { image: [vImage] } : images.length ? { image: images } : {}),
+              // Variants without their own image inherit the group's images; repeating
+              // them on every variant bloated large groups to over 1 MB of JSON-LD.
+              ...(vImage && { image: [vImage] }),
               ...(colorKey && attrs[colorKey] && { color: attrs[colorKey] }),
               ...(sizeKey && attrs[sizeKey] && { size: attrs[sizeKey] }),
               offers: {

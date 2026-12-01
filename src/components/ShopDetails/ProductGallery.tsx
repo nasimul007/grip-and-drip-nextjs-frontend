@@ -104,7 +104,15 @@ export default function ProductGallery({ images, alt, selected, onSelect, onZoom
                   i === selected ? "border-brand-accent" : "border-brand-border"
                 }`}
               >
-                <FallbackImage src={src} alt="" fallbackLabel="" fill sizes="64px" className="object-contain p-1" />
+                {/* The button's aria-label names it for screen readers; the alt is for image search. */}
+                <FallbackImage
+                  src={src}
+                  alt={`${alt} – image ${i + 1}`}
+                  fallbackLabel=""
+                  fill
+                  sizes="64px"
+                  className="object-contain p-1"
+                />
               </button>
             ))}
             {videoUrl && (
