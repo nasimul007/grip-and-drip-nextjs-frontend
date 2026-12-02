@@ -201,27 +201,6 @@ const Header = () => {
         scrolled ? "shadow-lg shadow-[#00000066]" : ""
       }`}
     >
-      {/* Contact strip (desktop) */}
-      {(CONTACT.phone || whatsapp) && (
-        <div className="hidden lg:block bg-brand-dark border-b border-brand-border text-custom-xs">
-          <div className="max-w-[1170px] mx-auto px-4 sm:px-7.5 xl:px-0 flex items-center justify-between py-1.5">
-            <p className="text-brand-muted">{t("100% original products · Cash on delivery all over Bangladesh")}</p>
-            <div className="flex items-center gap-5">
-              {CONTACT.phone && (
-                <a href={telHref(CONTACT.phone)} className="flex items-center gap-1.5 text-white hover:text-brand-accent">
-                  <PhoneIcon size={14} /> {t("Hotline")}: {CONTACT.phone}
-                </a>
-              )}
-              {whatsapp && (
-                <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-white hover:text-brand-accent">
-                  <WhatsAppIcon size={14} /> WhatsApp
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Main row */}
       <div className="max-w-[1170px] mx-auto px-4 sm:px-7.5 xl:px-0">
         <div className="flex items-center gap-3 lg:gap-8 h-15 lg:h-18">
