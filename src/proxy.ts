@@ -90,7 +90,7 @@ async function existsOnApi(kind: Kind, slug: string): Promise<boolean | null> {
     if (res.ok) return true;
     if (res.status >= 500) return null;
     if (kind === "shop") {
-      // A renamed product's old slug: let the page issue its 301.
+      // A renamed product's old slug: let the page forward to the new one.
       const moved = await fetch(`${API}/api/products/redirect/${s}/`, { method: "HEAD" });
       return moved.ok;
     }
@@ -132,6 +132,8 @@ export async function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.pathname = "/__not-found";
   url.search = "";
+  // Behind nginx the URL says https, but this server only speaks plain http.
+  url.protocol = "http:";
   return NextResponse.rewrite(url);
 }
 
