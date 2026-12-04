@@ -9,8 +9,8 @@ import { getT } from "@/lib/i18n";
 import FaqSection from "@/components/Common/FaqSection";
 import Link from "next/link";
 import { brandSlug } from "@/lib/brand-slug";
-import { categoryIntro } from "@/lib/seo-copy";
-import { getCategory, getFilterFacets, getProducts } from "@/lib/server-api";
+import { categoryIntro, categoryLabel } from "@/lib/seo-copy";
+import { getCategory, getCategoryTree, getFilterFacets, getProducts, type CategoryDetail, type CategoryNode } from "@/lib/server-api";
 import { PAGE_SIZE, buildApiQuery, buildFacetQuery, hasFacetFilters, parseFilters } from "@/lib/shop-query";
 import { SITE_NAME, absoluteUrl, mediaUrl, stripHtml, truncate } from "@/lib/site";
 
@@ -32,14 +32,20 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+async function labelFor(category: CategoryDetail) {
+  const names = (nodes: CategoryNode[]): string[] => nodes.flatMap((n) => [n.name, ...names(n.children || [])]);
+  return categoryLabel(category.name, category.breadcrumb.at(-2)?.name, names(await getCategoryTree()));
+}
+
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const category = await getCategory(slug);
   if (!category) return { title: "Category not found", robots: { index: false } };
   const filters = parseFilters(sp);
+  const label = await labelFor(category);
 
   const pageSuffix = filters.page > 1 ? ` – page ${filters.page}` : "";
-  const socialTitle = category.meta_title || `${category.name} price in Bangladesh`;
+  const socialTitle = category.meta_title || `${label.title} ${label.title === category.name ? "price" : "Price"} in Bangladesh`;
   // A CMS meta title is used verbatim; otherwise the layout template appends the brand.
   const title = category.meta_title
     ? { absolute: `${category.meta_title}${pageSuffix}` }
@@ -47,7 +53,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const description =
     category.meta_description ||
     truncate(stripHtml(category.description)) ||
-    truncate(categoryIntro(category.name, category.product_count));
+    truncate(categoryIntro(label, category.product_count));
   const path = `/category/${category.slug}`;
   const image = mediaUrl(category.og_image);
 
@@ -64,7 +70,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const category = await getCategory(slug);
   if (!category) notFound();
-  const { t, lang } = await getT();
+  const [{ t, lang }, label] = await Promise.all([getT(), labelFor(category)]);
   const showHub = HUB_SLUGS.has(category.slug) && category.subcategories.length > 0;
   // The hub and every category under it use the roomier 3-per-row product cards.
   const roomy = category.breadcrumb.some((c) => HUB_SLUGS.has(c.slug));
@@ -88,7 +94,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const collectionSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: category.name,
+    name: label.heading,
     url: absoluteUrl(`/category/${category.slug}`),
     ...(intro && { description: truncate(intro, 300) }),
     mainEntity: {
@@ -107,7 +113,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     <main id="main-content" tabIndex={-1} className="outline-none">
       <JsonLd data={collectionSchema} />
       <Breadcrumb
-        title={lang === "bn" ? category.name : pageHeading(category.name, category.meta_title || "")}
+        title={lang === "bn" ? category.name : pageHeading(label.heading, category.meta_title || "")}
         items={crumbs}
       />
       {showHub && filters.page === 1 && !hasFacetFilters(filters) && (
@@ -131,7 +137,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
             />
           ) : (
             <p className="max-w-[870px] xl:ml-auto text-custom-sm">
-              {categoryIntro(category.name, category.product_count)}
+              {categoryIntro(label, category.product_count)}
             </p>
           )}
         </div>

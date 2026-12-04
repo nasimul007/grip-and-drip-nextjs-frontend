@@ -19,11 +19,34 @@ function banglaTerm(name: string): string | null {
   return BANGLA_TERMS.find(([re]) => re.test(name))?.[1] ?? null;
 }
 
-export function categoryIntro(name: string, productCount: number): string {
+/** How a category is named in titles, headings and intro copy. */
+export type CategoryLabel = { title: string; heading: string; inText: string };
+
+const plural = (word: string) =>
+  /s$/i.test(word) ? word
+  : /[^aeiou]y$/i.test(word) ? word.replace(/y$/i, "ies")
+  : /(ch|sh|x)$/i.test(word) ? `${word}es`
+  : `${word}s`;
+
+/**
+ * Brand sub-categories repeat under several parents (Apple under Charger, Cable, ...).
+ * A name used more than once gets its parent added so every page reads differently.
+ */
+export function categoryLabel(name: string, parent: string | undefined, allNames: string[]): CategoryLabel {
+  const same = allNames.filter((n) => n.toLowerCase() === name.toLowerCase()).length;
+  if (!parent || same < 2) return { title: name, heading: name, inText: name.toLowerCase() };
+  return {
+    title: `${name} ${parent}`,
+    heading: `${name} ${plural(parent)}`,
+    inText: `${name} ${plural(parent).toLowerCase()}`,
+  };
+}
+
+export function categoryIntro(label: CategoryLabel, productCount: number): string {
+  const name = label.title;
   const bn = banglaTerm(name);
-  const lower = name.toLowerCase();
   return (
-    `Buy original ${lower} online in Bangladesh at ${SITE_NAME}. ` +
+    `Buy original ${label.inText} online in Bangladesh at ${SITE_NAME}. ` +
     `Compare ${productCount} ${productCount === 1 ? "product" : "products"} with genuine quality, warranty where applicable, ` +
     `cash on delivery and fast delivery across Bangladesh.` +
     (bn ? ` ${bn} এর সেরা দাম ও অরিজিনাল পণ্য — ${name} price in Bangladesh.` : "")
