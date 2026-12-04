@@ -17,6 +17,7 @@ function ContactInner() {
   const topic = params.get("topic");
   const [form, setForm] = useState({
     name: "",
+    phone: "",
     email: "",
     subject: topic === "password" ? t("Password reset request") : "",
     message: topic === "password" ? t("I forgot my password. Please help me reset it. My account email is:") + " " : "",
@@ -35,18 +36,25 @@ function ContactInner() {
     e.preventDefault();
     const err: Record<string, string> = {};
     if (!form.name.trim()) err.name = t("Enter your name.");
-    if (!form.email.trim()) err.email = t("Enter your email.");
-    else if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) err.email = t("Enter a valid email address.");
+    if (!form.phone.trim()) err.phone = t("Enter a phone number we can call.");
+    else if (!/^(\+?88)?01[3-9]\d{8}$/.test(form.phone.replace(/[\s-]/g, "")))
+      err.phone = t("Enter a valid Bangladeshi mobile number (01XXXXXXXXX).");
+    if (form.email.trim() && !/^\S+@\S+\.\S+$/.test(form.email.trim())) err.email = t("Enter a valid email address.");
     if (!form.message.trim()) err.message = t("Write your message.");
     setErrors(err);
     setFormError("");
     if (Object.keys(err).length) return;
     setLoading(true);
     try {
-      await api.post("/api/contact/", { name: form.name.trim(), email: form.email.trim(), subject: form.subject.trim(), message: form.message.trim() });
+      await api.post("/api/contact/", { name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim(), subject: form.subject.trim(), message: form.message.trim() });
       setSent(true);
     } catch (e2) {
-      setFormError((e2 as Error).message || t("Could not send your message. Please try again."));
+      const message = (e2 as Error).message || "";
+      setFormError(
+        /throttled/i.test(message)
+          ? t("Too many messages from your connection. Please try again later, or message us on WhatsApp.")
+          : message || t("Could not send your message. Please try again.")
+      );
     } finally {
       setLoading(false);
     }
@@ -86,8 +94,8 @@ function ContactInner() {
               {sent ? (
                 <div role="status" className="py-8 text-center">
                   <h2 className="text-lg font-semibold text-white">{t("Message sent")}</h2>
-                  <p className="mt-1 text-sm text-brand-muted">{t("Thank you. We will reply to your email as soon as we can.")}</p>
-                  <button type="button" onClick={() => { setSent(false); setForm({ name: "", email: "", subject: "", message: "" }); }} className="mt-5 h-10 rounded-md border border-brand-border px-5 text-sm font-medium text-white hover:border-brand-accent">
+                  <p className="mt-1 text-sm text-brand-muted">{t("Thank you. We will call or WhatsApp you as soon as we can.")}</p>
+                  <button type="button" onClick={() => { setSent(false); setForm({ name: "", phone: "", email: "", subject: "", message: "" }); }} className="mt-5 h-10 rounded-md border border-brand-border px-5 text-sm font-medium text-white hover:border-brand-accent">
                     {t("Send another message")}
                   </button>
                 </div>
@@ -97,9 +105,12 @@ function ContactInner() {
                   {formError && <p role="alert" className="rounded-md border border-red bg-red-light-6/10 px-3.5 py-2.5 text-sm text-white">{formError}</p>}
                   <div className="grid gap-4 sm:grid-cols-2">
                     <TextField id="name" label={t("Your name")} autoComplete="name" value={form.name} onChange={set("name")} error={errors.name} required />
-                    <TextField id="email" type="email" label={t("Email")} autoComplete="email" inputMode="email" value={form.email} onChange={set("email")} error={errors.email} required />
+                    <TextField id="phone" type="tel" label={t("Phone")} placeholder="01XXXXXXXXX" autoComplete="tel" inputMode="tel" value={form.phone} onChange={set("phone")} error={errors.phone} required />
                   </div>
-                  <TextField id="subject" label={t("Subject")} value={form.subject} onChange={set("subject")} />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <TextField id="email" type="email" label={t("Email (optional)")} autoComplete="email" inputMode="email" value={form.email} onChange={set("email")} error={errors.email} />
+                    <TextField id="subject" label={t("Subject")} value={form.subject} onChange={set("subject")} />
+                  </div>
                   <TextAreaField id="message" label={t("Message")} rows={6} value={form.message} onChange={set("message")} error={errors.message} required />
                   <button type="submit" disabled={loading} className="h-11 self-start rounded-md bg-brand-accent px-8 font-medium text-brand-dark hover:bg-brand-hover disabled:opacity-60">
                     {loading ? t("Sending…") : t("Send message")}

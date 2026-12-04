@@ -10,6 +10,7 @@ import Footer from "../../components/Footer";
 import ScrollToTop from "@/components/Common/ScrollToTop";
 import MobileBottomNav from "@/components/Common/MobileBottomNav";
 import WhatsAppFloat from "@/components/Common/WhatsAppFloat";
+import MessengerFloat from "@/components/Common/MessengerFloat";
 import JsonLd from "@/components/Common/JsonLd";
 import Announcer from "@/components/Common/Announcer";
 import { themeInitScript } from "@/lib/theme";
@@ -159,6 +160,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Footer />
             <MobileBottomNav />
             <WhatsAppFloat />
+            <MessengerFloat />
             <ScrollToTop />
           </Providers>
         </LocaleProvider>

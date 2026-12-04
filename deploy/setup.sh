@@ -45,6 +45,7 @@ NEXT_PUBLIC_WHATSAPP=8801735363305
 NEXT_PUBLIC_FACEBOOK_URL=https://www.facebook.com/gadgetnwidget
 NEXT_PUBLIC_INSTAGRAM_URL=https://www.instagram.com/gadget.and.widget
 NEXT_PUBLIC_YOUTUBE_URL=https://www.youtube.com/@GadgetandWidget
+NEXT_PUBLIC_MESSENGER_URL=https://m.me/gadgetnwidget
 NEXT_PUBLIC_BKASH_NUMBER=01735363305
 ENV
   )

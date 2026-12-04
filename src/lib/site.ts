@@ -53,6 +53,9 @@ export const CONTACT = {
   whatsappNumbers: ["01735363305", "01581-503693"],
 };
 
+/** Opens a Messenger chat with the Facebook page. An empty value hides the floating button. */
+export const MESSENGER_URL = process.env.NEXT_PUBLIC_MESSENGER_URL || "https://m.me/gadgetnwidget";
+
 /** Social profile links shown as icons in the footer. An empty value hides that icon. */
 export const SOCIAL = {
   facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/gadgetnwidget",
