@@ -16,6 +16,8 @@ export type ReduxCartItem = {
   slug?: string;
   variantName?: string;
   variantId?: number;
+  /** Variant SKU, used as the catalog id in analytics events. */
+  variantSku?: string;
   lineKey?: string;
   imgs?: {
     thumbnails: string[];

@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import { announce } from "@/lib/announce";
+import { track } from "@/lib/track";
 import { useDispatch } from "react-redux";
 import { AppDispatch, useAppSelector } from "@/redux/store";
 import {
@@ -37,6 +38,10 @@ const WishlistButton = ({ item, className = "" }: WishlistButtonProps) => {
       return;
     }
     announce(`Added ${item.title} to wishlist`);
+    track("add_to_wishlist", {
+      value: Number(item.discountedPrice),
+      items: [{ productId: item.id, name: item.title, price: Number(item.discountedPrice) }],
+    });
     dispatch(
       addItemToWishlist({
         id: item.id,

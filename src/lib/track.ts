@@ -4,8 +4,10 @@
  * so it is safe to call from anywhere in the browser.
  */
 
-type TrackItem = {
-  id: string | number;
+export type TrackItem = {
+  productId: number;
+  /** Variant SKU, when the item is a specific variant. */
+  sku?: string;
   name: string;
   price: number;
   quantity?: number;
@@ -14,13 +16,20 @@ type TrackItem = {
   category?: string;
 };
 
-type TrackEvent = "view_item" | "add_to_cart" | "begin_checkout" | "purchase";
+type CommerceEvent =
+  | "view_item"
+  | "add_to_cart"
+  | "remove_from_cart"
+  | "add_to_wishlist"
+  | "begin_checkout"
+  | "purchase";
 
 type Payload = {
   items: TrackItem[];
   value: number;
   currency?: string;
   transaction_id?: string;
+  shipping?: number;
 };
 
 type Win = Window & {
@@ -28,42 +37,81 @@ type Win = Window & {
   fbq?: (...args: unknown[]) => void;
 };
 
-const FB_EVENT: Record<TrackEvent, string> = {
+/** GA4-only events (Meta has no standard equivalent) are left out. */
+const FB_EVENT: Partial<Record<CommerceEvent, string>> = {
   view_item: "ViewContent",
   add_to_cart: "AddToCart",
+  add_to_wishlist: "AddToWishlist",
   begin_checkout: "InitiateCheckout",
   purchase: "Purchase",
 };
 
-export function track(event: TrackEvent, payload: Payload) {
-  if (typeof window === "undefined") return;
-  const w = window as Win;
-  const currency = payload.currency || "BDT";
+const CURRENCY = "BDT";
 
+/**
+ * The item id used in the product feed (app/feed/google.xml): the variant SKU,
+ * or `P<productId>` for products without variants. Events must use the same id
+ * so Google Ads / Meta can match them to catalog products (dynamic remarketing).
+ */
+export function catalogId(productId: number, sku?: string | null): string {
+  return sku || `P${productId}`;
+}
+
+const gtag = (...args: unknown[]) => {
   try {
-    w.gtag?.("event", event, {
-      currency,
-      value: payload.value,
-      ...(payload.transaction_id && { transaction_id: payload.transaction_id }),
-      items: payload.items.map((i) => ({
-        item_id: String(i.id),
-        item_name: i.name,
-        price: i.price,
-        quantity: i.quantity ?? 1,
-        ...(i.variant && { item_variant: i.variant }),
-        ...(i.brand && { item_brand: i.brand }),
-        ...(i.category && { item_category: i.category }),
-      })),
-    });
+    (window as Win).gtag?.(...args);
   } catch {}
+};
 
+const fbq = (...args: unknown[]) => {
   try {
-    w.fbq?.("track", FB_EVENT[event], {
+    (window as Win).fbq?.(...args);
+  } catch {}
+};
+
+export function track(event: CommerceEvent, payload: Payload) {
+  if (typeof window === "undefined") return;
+  const currency = payload.currency || CURRENCY;
+  const ids = payload.items.map((i) => catalogId(i.productId, i.sku));
+
+  gtag("event", event, {
+    currency,
+    value: payload.value,
+    ...(payload.transaction_id && { transaction_id: payload.transaction_id }),
+    ...(payload.shipping != null && { shipping: payload.shipping }),
+    items: payload.items.map((i, idx) => ({
+      item_id: ids[idx],
+      item_name: i.name,
+      price: i.price,
+      quantity: i.quantity ?? 1,
+      ...(i.variant && { item_variant: i.variant }),
+      ...(i.brand && { item_brand: i.brand }),
+      ...(i.category && { item_category: i.category }),
+    })),
+  });
+
+  const fbEvent = FB_EVENT[event];
+  if (fbEvent) {
+    const data = {
       currency,
       value: payload.value,
       content_type: "product",
-      content_ids: payload.items.map((i) => String(i.id)),
+      content_ids: ids,
+      contents: payload.items.map((i, idx) => ({ id: ids[idx], quantity: i.quantity ?? 1, item_price: i.price })),
       num_items: payload.items.reduce((n, i) => n + (i.quantity ?? 1), 0),
-    });
-  } catch {}
+      ...(payload.items.length === 1 && { content_name: payload.items[0].name }),
+    };
+    // eventID lets Meta de-duplicate this with a server-side (Conversions API) Purchase later.
+    if (payload.transaction_id) fbq("track", fbEvent, data, { eventID: `order-${payload.transaction_id}` });
+    else fbq("track", fbEvent, data);
+  }
+}
+
+/** Site search: GA4 `search` and Meta `Search`. */
+export function trackSearch(query: string) {
+  if (typeof window === "undefined") return;
+  const q = query.trim();
+  if (!q) return;
+  gtag("event", "search", { search_term: q });
+  fbq("track", "Search", { search_string: q });
 }

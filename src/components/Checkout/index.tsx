@@ -75,7 +75,7 @@ const Checkout = () => {
     checkoutTracked.current = true;
     track("begin_checkout", {
       value: cartItems.reduce((n, i) => n + i.discountedPrice * i.quantity, 0),
-      items: cartItems.map((i) => ({ id: i.id, name: i.title, price: i.discountedPrice, quantity: i.quantity, variant: i.variantName })),
+      items: cartItems.map((i) => ({ productId: i.id, sku: i.variantSku, name: i.title, price: i.discountedPrice, quantity: i.quantity, variant: i.variantName })),
     });
   }, [cartItems]);
 
@@ -244,6 +244,16 @@ const Checkout = () => {
         shipping_area: placed.shipping_area || shippingRate.area_type,
         phone: formData.phone.trim(),
         item_count: placed.items?.length ?? cartItems.length,
+        shipping: Number(placed.shipping_cost) || 0,
+        // The cart is cleared below, so keep the lines for the purchase event.
+        items: cartItems.map((i) => ({
+          productId: i.id,
+          sku: i.variantSku,
+          name: i.title,
+          price: i.discountedPrice,
+          quantity: i.quantity,
+          variant: i.variantName,
+        })),
       });
       if (isAuthenticated && addressId === null && saveAddress) {
         try {

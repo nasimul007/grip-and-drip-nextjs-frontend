@@ -33,6 +33,7 @@ export type AddItemPayload = {
   slug?: string;
   variantName?: string;
   variantId?: number;
+  variantSku?: string;
   imgs?: ReduxCartItem["imgs"];
 };
 
@@ -84,6 +85,7 @@ export async function resolveAddableItem(
         slug: detail.slug,
         variantName: variant.name,
         variantId: variant.id,
+        variantSku: variant.sku || undefined,
         imgs: item.imgs,
       };
     }
@@ -117,6 +119,7 @@ export function mapAPICartItemToRedux(item: import("@/lib/types").CartItem): Red
     quantity: item.quantity,
     variantName: item.variant_name || undefined,
     variantId: item.variant_id ?? undefined,
+    variantSku: item.variant_sku || undefined,
     slug: item.product_slug,
     stock: item.stock != null ? Number(item.stock) : undefined,
     imgs: {
@@ -195,7 +198,7 @@ export function useCart() {
 
       track("add_to_cart", {
         value: item.discountedPrice * quantity,
-        items: [{ id: item.id, name: item.title, price: item.discountedPrice, quantity, variant: item.variantName }],
+        items: [{ productId: item.id, sku: item.variantSku, name: item.title, price: item.discountedPrice, quantity, variant: item.variantName }],
       });
 
       if (!isAuthed()) {
@@ -268,7 +271,13 @@ export function useCart() {
     async (lineKey: string) => {
       const line = findLine(lineKey);
       dispatch(removeItemFromCart(lineKey));
-      if (line) announce(tt("Removed {name} from cart", { name: line.title }));
+      if (line) {
+        announce(tt("Removed {name} from cart", { name: line.title }));
+        track("remove_from_cart", {
+          value: line.discountedPrice * line.quantity,
+          items: [{ productId: line.id, sku: line.variantSku, name: line.title, price: line.discountedPrice, quantity: line.quantity, variant: line.variantName }],
+        });
+      }
       if (!isAuthed() || !line?.cartItemId) return;
       const { error } = await runOnServer(() =>
         api.delete<APICart>(`/api/cart/items/${line.cartItemId}/remove/`)

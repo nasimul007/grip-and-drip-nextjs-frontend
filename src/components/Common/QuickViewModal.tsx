@@ -128,6 +128,7 @@ const QuickViewModal = () => {
       slug: product.slug,
       variantName: matchedVariant?.name,
       variantId: matchedVariant?.id,
+      variantSku: matchedVariant?.sku,
       imgs: cartImgs(product.imgs, matchedVariant?.image),
     });
     closeModal();

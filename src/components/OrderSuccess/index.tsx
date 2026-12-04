@@ -25,7 +25,12 @@ const OrderSuccess = () => {
       if (sessionStorage.getItem(key)) return;
       sessionStorage.setItem(key, "1");
     } catch {}
-    track("purchase", { value: Number(last.total), transaction_id: last.order_number, items: [] });
+    track("purchase", {
+      value: Number(last.total),
+      transaction_id: last.order_number,
+      shipping: last.shipping,
+      items: last.items ?? [],
+    });
   }, []);
 
   const copy = async () => {

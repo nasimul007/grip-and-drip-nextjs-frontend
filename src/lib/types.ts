@@ -149,6 +149,7 @@ export type CartItem = {
   quantity: number;
   variant_id?: number | null;
   variant_name: string;
+  variant_sku?: string;
   total: number;
   stock?: number;
   created_at: string;

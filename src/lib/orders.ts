@@ -1,4 +1,5 @@
 import { DELIVERY_TIME } from "@/lib/site";
+import type { TrackItem } from "@/lib/track";
 
 export type StatusStep = { key: string; label: string };
 
@@ -74,6 +75,9 @@ export type LastOrder = {
   shipping_area: string;
   phone: string;
   item_count: number;
+  shipping?: number;
+  /** Order lines for the analytics purchase event. */
+  items?: TrackItem[];
 };
 
 export function saveLastOrder(order: LastOrder) {

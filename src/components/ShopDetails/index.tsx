@@ -110,9 +110,20 @@ const ShopDetails = ({ product, shippingRates = [] }: Props) => {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    // Products with variants are listed in the feed per variant, so report the default one.
     track("view_item", {
-      value: Number(product.discountedPrice),
-      items: [{ id: product.id, name: product.title, price: Number(product.discountedPrice), brand: product.brand }],
+      value: salePrice,
+      items: [
+        {
+          productId: product.id,
+          sku: matchedVariant?.sku,
+          name: product.title,
+          price: salePrice,
+          variant: matchedVariant?.name,
+          brand: product.brand,
+          category: product.categoryName,
+        },
+      ],
     });
   }, [product.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -149,6 +160,7 @@ const ShopDetails = ({ product, shippingRates = [] }: Props) => {
     slug: product.slug,
     variantName: matchedVariant?.name,
     variantId: matchedVariant?.id,
+    variantSku: matchedVariant?.sku,
     imgs: cartImgs(product.imgs, matchedVariant?.image),
   });
 

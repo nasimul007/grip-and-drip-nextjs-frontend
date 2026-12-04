@@ -15,6 +15,7 @@ import { formatPrice } from "@/lib/format";
 import { DEFAULT_SORT, PAGE_SIZE, SORT_OPTIONS, activeFilterCount, parseFilters } from "@/lib/shop-query";
 import type { ProductListItem } from "@/lib/types";
 import { useT } from "@/lib/i18n/client";
+import { trackSearch } from "@/lib/track";
 
 type CategoryData = {
   id: number;
@@ -92,6 +93,11 @@ const ShopWithSidebar = ({ categories, initialData, facets = null, lockedCategor
   // Local copy so the checkbox responds instantly while the URL/page update.
   const [stockOnly, setStockOnly] = useState(filters.stock);
   useEffect(() => setStockOnly(filters.stock), [filters.stock]);
+
+  // Every search entry point (header, suggestions, recent searches) lands here with ?q=.
+  useEffect(() => {
+    if (filters.q) trackSearch(filters.q);
+  }, [filters.q]);
 
   // Remember the shopper's last view and sort. An explicit sort in the URL always wins.
   useEffect(() => {
