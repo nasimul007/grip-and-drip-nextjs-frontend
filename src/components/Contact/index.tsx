@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { CONTACT, telHref, whatsappHref } from "@/lib/site";
 import { useT } from "@/lib/i18n/client";
 import { PhoneIcon, TruckIcon, UserIcon, WhatsAppIcon } from "../Common/icons";
+import SocialLinks from "../Common/SocialLinks";
 
 const card = "rounded-xl border border-brand-border bg-brand-card";
 
@@ -64,9 +65,9 @@ function ContactInner() {
                 {CONTACT.address && (
                   <li className="flex items-start gap-3"><TruckIcon className="mt-0.5 shrink-0 text-brand-accent" size={18} /><span>{CONTACT.address}</span></li>
                 )}
-                {CONTACT.phone && (
-                  <li className="flex items-center gap-3"><PhoneIcon className="shrink-0 text-brand-accent" size={18} /><a href={telHref(CONTACT.phone)} className="text-white hover:text-brand-accent">{CONTACT.phone}</a></li>
-                )}
+                {(CONTACT.phone ? [CONTACT.phone] : CONTACT.whatsappNumbers).map((n) => (
+                  <li key={n} className="flex items-center gap-3"><PhoneIcon className="shrink-0 text-brand-accent" size={18} /><a href={telHref(n)} className="text-white hover:text-brand-accent">{n}</a><span className="text-brand-muted">{t("Call / WhatsApp")}</span></li>
+                ))}
                 {wa && (
                   <li className="flex items-center gap-3"><WhatsAppIcon className="shrink-0 text-[#25D366]" size={18} /><a href={wa} target="_blank" rel="noopener noreferrer" className="text-white hover:text-brand-accent">{t("Chat on WhatsApp")}</a></li>
                 )}
@@ -75,6 +76,10 @@ function ContactInner() {
                 )}
                 <li className="text-custom-sm text-brand-muted">{t("Support hours: Saturday – Thursday, 10 AM – 8 PM")}</li>
               </ul>
+              <div className="border-t border-brand-border p-4 sm:p-5">
+                <h3 className="mb-3 text-sm font-semibold text-white">{t("Follow us")}</h3>
+                <SocialLinks label={t("Follow us")} />
+              </div>
             </aside>
 
             <div className={`${card} min-w-0 flex-1 p-4 sm:p-6`}>

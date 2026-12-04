@@ -104,6 +104,7 @@ const siteSchema = {
       url: SITE_URL,
       logo: absoluteUrl(DEFAULT_OG_IMAGE),
       description: SITE_DESCRIPTION,
+      foundingDate: "2017",
       address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
       sameAs: Object.values(SOCIAL).filter(Boolean),
       contactPoint: CONTACT.whatsappNumbers.map((n) => ({

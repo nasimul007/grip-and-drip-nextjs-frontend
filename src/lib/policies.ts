@@ -1,5 +1,4 @@
-// Store policy content. REVIEW AND EDIT before launch: these are sensible
-// defaults for a Bangladeshi gadget shop, not legal advice.
+// Store policy content, confirmed by the store owner on 2026-12-04.
 import { DELIVERY_TIME, SITE_NAME } from "./site";
 
 export type Policy = {
@@ -17,7 +16,7 @@ export const POLICIES: Policy[] = [
     slug: "shipping-policy",
     title: "Shipping & delivery policy",
     description: `Delivery areas, charges and delivery times for ${SITE_NAME} orders across Bangladesh.`,
-    updated: "2026-10-09",
+    updated: "2026-12-04",
     sections: [
       {
         heading: "Delivery areas",
@@ -33,7 +32,7 @@ export const POLICIES: Policy[] = [
       },
       {
         heading: "Delivery charges",
-        body: ["Delivery charges are shown at checkout before you place the order. Orders above the free-delivery amount shown on the product page are delivered free."],
+        body: ["Delivery charges are shown at checkout before you place the order. When a free-delivery offer is running, the qualifying amount is shown in your cart."],
       },
       {
         heading: "Order confirmation",

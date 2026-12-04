@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getCategoryTree } from "@/lib/server-api";
-import { CONTACT, PAYMENT_METHODS, SITE_NAME, SOCIAL, telHref, whatsappHref } from "@/lib/site";
-import { FacebookIcon, InstagramIcon, WhatsAppIcon, YouTubeIcon } from "@/components/Common/icons";
+import { CONTACT, PAYMENT_METHODS, SITE_NAME, telHref } from "@/lib/site";
+import { WhatsAppIcon } from "@/components/Common/icons";
+import SocialLinks from "@/components/Common/SocialLinks";
 import { POLICIES } from "@/lib/policies";
 import { getT } from "@/lib/i18n";
 
@@ -11,13 +12,6 @@ const Footer = async () => {
   const { t } = await getT();
   const year = new Date().getFullYear();
   const categories = (await getCategoryTree()).slice(0, 6);
-  const wa = whatsappHref();
-  const socials = [
-    { href: SOCIAL.facebook, label: "Facebook", Icon: FacebookIcon },
-    { href: SOCIAL.instagram, label: "Instagram", Icon: InstagramIcon },
-    { href: SOCIAL.youtube, label: "YouTube", Icon: YouTubeIcon },
-    { href: wa || "", label: "WhatsApp", Icon: WhatsAppIcon },
-  ].filter((s) => s.href);
 
   return (
     <footer className="overflow-hidden border-t border-brand-border">
@@ -59,24 +53,7 @@ const Footer = async () => {
                 </a>
               )}
             </address>
-            {socials.length > 0 && (
-              <ul aria-label={t("Follow us")} className="mt-6 flex items-center gap-3">
-                {socials.map(({ href, label, Icon }) => (
-                  <li key={label}>
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={label}
-                      title={label}
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-border text-white ease-out duration-200 hover:border-brand-accent hover:bg-brand-accent hover:text-brand-dark"
-                    >
-                      <Icon size={20} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <SocialLinks label={t("Follow us")} withWhatsApp className="mt-6" />
           </div>
 
           {categories.length > 0 && (
@@ -112,6 +89,7 @@ const Footer = async () => {
           <nav aria-label={t("Help")} className="w-full sm:w-auto">
             <p className="mb-7.5 text-custom-1 font-medium text-white">{t("Help")}</p>
             <ul className="flex flex-col gap-3">
+              <li><Link className={linkClass} href="/about">{t("About us")}</Link></li>
               <li><Link className={linkClass} href="/contact">{t("Contact us")}</Link></li>
               <li><Link className={linkClass} href="/track-order">{t("Track your order")}</Link></li>
               {POLICIES.map((p) => (
