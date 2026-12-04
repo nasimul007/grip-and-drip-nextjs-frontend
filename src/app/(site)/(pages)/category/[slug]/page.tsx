@@ -12,10 +12,20 @@ import { brandSlug } from "@/lib/brand-slug";
 import { categoryIntro } from "@/lib/seo-copy";
 import { getCategory, getFilterFacets, getProducts } from "@/lib/server-api";
 import { PAGE_SIZE, buildApiQuery, buildFacetQuery, hasFacetFilters, parseFilters } from "@/lib/shop-query";
-import { absoluteUrl, mediaUrl, stripHtml, truncate } from "@/lib/site";
+import { SITE_NAME, absoluteUrl, mediaUrl, stripHtml, truncate } from "@/lib/site";
 
 // Parent categories shown as a tile hub (sub-category tiles above the product grid).
 const HUB_SLUGS = new Set(["cases-protection"]);
+
+/** The page's main heading: the CMS meta title without the brand, plus the category name if it isn't in there. */
+function pageHeading(name: string, metaTitle: string): string {
+  const title = metaTitle.split("|").map((s) => s.trim()).filter((s) => s && s !== SITE_NAME).join(" | ");
+  if (!title) return name;
+  return title.toLowerCase().includes(name.toLowerCase()) ? title : `${name}: ${title}`;
+}
+
+/** The page already has its <h1>, so one typed into the description becomes an <h2>. */
+const demoteH1 = (html: string) => html.replace(/<(\/?)h1(?=[\s>])/gi, "<$1h2");
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -54,7 +64,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const category = await getCategory(slug);
   if (!category) notFound();
-  const { t } = await getT();
+  const { t, lang } = await getT();
   const showHub = HUB_SLUGS.has(category.slug) && category.subcategories.length > 0;
   // The hub and every category under it use the roomier 3-per-row product cards.
   const roomy = category.breadcrumb.some((c) => HUB_SLUGS.has(c.slug));
@@ -96,7 +106,10 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   return (
     <main id="main-content" tabIndex={-1} className="outline-none">
       <JsonLd data={collectionSchema} />
-      <Breadcrumb title={category.name} items={crumbs} />
+      <Breadcrumb
+        title={lang === "bn" ? category.name : pageHeading(category.name, category.meta_title || "")}
+        items={crumbs}
+      />
       {showHub && filters.page === 1 && !hasFacetFilters(filters) && (
         <SubcategoryTiles items={category.subcategories} heading={t("Shop by type")} />
       )}
@@ -114,7 +127,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           {category.description ? (
             <div
               className="product-description max-w-[870px] xl:ml-auto text-custom-sm"
-              dangerouslySetInnerHTML={{ __html: category.description }}
+              dangerouslySetInnerHTML={{ __html: demoteH1(category.description) }}
             />
           ) : (
             <p className="max-w-[870px] xl:ml-auto text-custom-sm">
