@@ -2,7 +2,15 @@
  * Thin wrapper over Google Analytics 4 (gtag) and Meta Pixel (fbq).
  * Every call is a no-op until the scripts are loaded (see components/Common/Analytics.tsx),
  * so it is safe to call from anywhere in the browser.
+ *
+ * ViewContent / AddToCart / InitiateCheckout are also relayed to the backend
+ * (POST /api/events/), which sends them to Meta's Conversions API, so they
+ * still count when an ad blocker stops the pixel. Both copies share one
+ * eventID so Meta counts each event once. Purchase is sent by the backend
+ * itself when the order is created.
  */
+import { API_URL } from "@/lib/site";
+
 
 export type TrackItem = {
   productId: number;
@@ -47,6 +55,33 @@ const FB_EVENT: Partial<Record<CommerceEvent, string>> = {
 };
 
 const CURRENCY = "BDT";
+const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+
+/** Events also sent server-side through the backend relay. */
+const RELAYED: Partial<Record<CommerceEvent, true>> = {
+  view_item: true,
+  add_to_cart: true,
+  begin_checkout: true,
+};
+
+function newEventId(): string {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  }
+}
+
+/** Fire-and-forget; text/plain keeps it a "simple" request (no CORS preflight). */
+function relayToServer(body: Record<string, unknown>) {
+  try {
+    const url = `${API_URL}/api/events/`;
+    const data = JSON.stringify(body);
+    const blob = new Blob([data], { type: "text/plain;charset=UTF-8" });
+    if (navigator.sendBeacon?.(url, blob)) return;
+    void fetch(url, { method: "POST", body: data, keepalive: true, headers: { "Content-Type": "text/plain;charset=UTF-8" } }).catch(() => {});
+  } catch {}
+}
 
 /**
  * The item id used in the product feed (app/feed/google.xml): the variant SKU,
@@ -101,9 +136,19 @@ export function track(event: CommerceEvent, payload: Payload) {
       num_items: payload.items.reduce((n, i) => n + (i.quantity ?? 1), 0),
       ...(payload.items.length === 1 && { content_name: payload.items[0].name }),
     };
-    // eventID lets Meta de-duplicate this with a server-side (Conversions API) Purchase later.
-    if (payload.transaction_id) fbq("track", fbEvent, data, { eventID: `order-${payload.transaction_id}` });
+    // The backend sends the same event with the same eventID; Meta keeps one.
+    const eventID = payload.transaction_id ? `order-${payload.transaction_id}` : RELAYED[event] ? newEventId() : undefined;
+    if (eventID) fbq("track", fbEvent, data, { eventID });
     else fbq("track", fbEvent, data);
+
+    if (PIXEL_ID && eventID && RELAYED[event] && payload.items.length > 0) {
+      relayToServer({
+        event_name: fbEvent,
+        event_id: eventID,
+        items: payload.items.slice(0, 50).map((i) => ({ product_id: i.productId, sku: i.sku, quantity: i.quantity ?? 1 })),
+        ...metaBrowserContext(),
+      });
+    }
   }
 }
 
