@@ -115,3 +115,23 @@ export function trackSearch(query: string) {
   gtag("event", "search", { search_term: q });
   fbq("track", "Search", { search_string: q });
 }
+
+/**
+ * Meta browser ids and page URL, sent with the order so the backend's
+ * Conversions API events can be matched to the same visitor and ad click.
+ */
+export function metaBrowserContext(): { fbp?: string; fbc?: string; event_source_url: string } {
+  const cookie = (name: string) => {
+    try {
+      const hit = document.cookie.split("; ").find((c) => c.startsWith(`${name}=`));
+      return hit ? decodeURIComponent(hit.slice(name.length + 1)) : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  return {
+    ...(cookie("_fbp") && { fbp: cookie("_fbp") }),
+    ...(cookie("_fbc") && { fbc: cookie("_fbc") }),
+    event_source_url: window.location.href,
+  };
+}

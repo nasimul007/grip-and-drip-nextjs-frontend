@@ -1,6 +1,6 @@
 "use client";
 import { useHydrated } from "@/lib/useHydrated";
-import { track } from "@/lib/track";
+import { metaBrowserContext, track } from "@/lib/track";
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -225,6 +225,7 @@ const Checkout = () => {
           state: formData.division_name,
           country: "Bangladesh",
         },
+        tracking: metaBrowserContext(),
       };
 
       // Signed-in orders are built from the server cart; guests send their lines.
