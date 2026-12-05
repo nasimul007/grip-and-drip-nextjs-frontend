@@ -75,9 +75,12 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
   verification: {
     ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION && { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION }),
-    ...(process.env.NEXT_PUBLIC_BING_VERIFICATION && {
-      other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION },
-    }),
+    other: {
+      ...(process.env.NEXT_PUBLIC_BING_VERIFICATION && { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION }),
+      ...(process.env.NEXT_PUBLIC_META_DOMAIN_VERIFICATION && {
+        "facebook-domain-verification": process.env.NEXT_PUBLIC_META_DOMAIN_VERIFICATION,
+      }),
+    },
   },
   icons: {
     icon: [
